@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+  Lecce coastal flooding, with an AI Connect chat. One script tag from jsDelivr defines <aiconnect-chat>; the chat
+  reads this site's tools from the Python MCP server at /api/mcp (src/lecce_flood/server.py). The visitor's own AI
+  account answers through AI Wallet, so the site holds no provider key and pays nothing per answer.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lecce coastal flooding: ask on your own AI account</title>
+    <meta name="description" content="Ask about storm flooding on the Lecce coast (Italy). Answers come from a real flood model's results and equations, through an MCP server, on your own AI account." />
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+    <style>
+      body {
+        margin: 0;
+        background: var(--aic-ground);
+        color: var(--aic-ink);
+        font-family: system-ui, sans-serif;
+      }
+
+      main {
+        display: grid;
+        gap: 18px;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 40px);
+        letter-spacing: -0.02em;
+      }
+
+      p, li {
+        margin: 0;
+        color: var(--aic-muted);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 4px;
+      }
+
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
+
+      .fact {
+        padding: 12px 14px;
+        border: 1px solid var(--aic-border);
+        border-radius: 12px;
+      }
+
+      .fact strong {
+        display: block;
+        color: var(--aic-ink);
+        font-size: 15px;
+      }
+
+      .frame-notice {
+        padding: 12px 16px;
+        border: 1px solid var(--aic-border);
+        border-radius: 12px;
+      }
+
+      .frame-notice[hidden] {
+        display: none;
+      }
+
+      aiconnect-chat {
+        --aic-inline-height: 620px;
+      }
+
+      footer p {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Storm flooding on the Lecce coast</h1>
+      <p>
+        Ask how much of the Lecce coast (Puglia, Italy) floods during a 10-, 50- or 100-year storm, under two climate
+        scenarios, from 2020 to 2080, and how the model computes it. The chat answers on <strong>your own AI
+        account</strong> and reads the results through this site's MCP tools, so every number comes from the model,
+        with its year, scenario and storm, and a citation.
+      </p>
+      <div class="facts">
+        <div class="fact"><strong>8 coastal areas</strong> Torre Rinalda to Frigole, plus the whole coast</div>
+        <div class="fact"><strong>216 results</strong> area, mean and max depth, volume</div>
+        <div class="fact"><strong>SSP2-4.5, SSP5-8.5</strong> 2020, 2040, 2060, 2080</div>
+        <div class="fact"><strong>10 method topics</strong> equations and parameters, word for word</div>
+      </div>
+      <p class="frame-notice" hidden>
+        AI Wallet works on top level pages. Open this page in its own tab to answer with the wallet.
+      </p>
+      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Lecce flood assistant" credit
+        intro="Ask about storm flooding on the Lecce coast, or how the flood model works."
+        placeholder="e.g. How deep is the water at Frigole in 2080?"
+        system="You answer questions about storm flooding on the Lecce coast (Italy) using this site's tools only. For any number (flooded area, depth, volume) call flood_metrics; for how the flooding was computed (formulas, the k coefficient, friction, connectivity, scenarios, terrain) call explain_method. Use only facts from tool results, never your own memory. Give every number with its year, scenario (e.g. SSP5-8.5) and storm return period. Areas overlap slightly: never add areas up; use the whole-coast row. Quote equations exactly. Cite numbers as [Lecce flood model] and equations as [Lecce flood model, method]. If the tools do not have the answer (for example years after 2080 or places outside the Lecce coast), say what is missing instead of guessing. For questions unrelated to coastal flooding, say in one sentence that you only answer about flooding on the Lecce coast. Keep answers short. Answer in the visitor's language."
+        suggestions='["How large is the flooded area for a 100-year storm in 2080 under SSP5-8.5?", "Which area has the deepest flooding in 2060?", "How does the model reduce the water level inland?", "How much does flooding grow from 2020 to 2080 under SSP2-4.5?"]'
+        tool-labels='{"flood_metrics": "Reading the flood results", "explain_method": "Reading the model equations"}'></aiconnect-chat>
+      <footer>
+        <p>
+          Data: my coastal-flooding model of the Lecce coast (v2): a connected bathtub on a 1 m terrain model with
+          friction-based attenuation, extreme sea levels from AdriaClimPlus projections. Code:
+          <a href="https://github.com/Hanenlouati/coastal-risk-assistant">coastal-risk-assistant</a>, which also runs a
+          full LLM agent over the IPCC reports and research papers.
+        </p>
+      </footer>
+    </main>
+    <script>
+      // In an editor's preview frame the page says how to reach AI Wallet.
+      if (window.top !== window) {
+        document.querySelector('.frame-notice').hidden = false;
+      }
+    </script>
+  </body>
+</html>

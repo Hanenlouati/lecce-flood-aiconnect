@@ -1,0 +1,28 @@
+[project]
+name = "lecce-flood-aiconnect"
+version = "0.1.0"
+description = "Ask about coastal flooding in Lecce (Italy) on your own AI account: TensorPass AI Connect + a Python MCP server over real flood-model results."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3.0",
+    "pydantic>=2.0",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+lecce-flood = "lecce_flood.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lecce_flood"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
