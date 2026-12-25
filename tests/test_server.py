@@ -32,6 +32,18 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok", "rows": 216, "topics": 10}
 
 
+def test_every_tool_argument_is_described(client):
+    tools = rpc(client, "tools/list").json()["result"]["tools"]
+    for tool in tools:
+        for name, prop in tool["inputSchema"]["properties"].items():
+            assert prop.get("description"), f"{tool['name']}.{name}"
+
+
+def test_an_unfiltered_call_is_capped(client):
+    text = rpc(client, "tools/call", {"name": "flood_metrics", "arguments": {}}).json()["result"]["content"][0]["text"]
+    assert "Showing the first 120 of 216 rows" in text and len(text.encode()) < 20_000
+
+
 def test_lists_two_read_only_tools(client):
     r = rpc(client, "tools/list")
     assert r.status_code == 200

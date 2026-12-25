@@ -13,7 +13,7 @@ The visitor's model calls two read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
-| `flood_metrics` | Flooded area (km²), mean and max depth (m) and volume (million m³) for the whole coast or one of 8 areas, by storm return period (10/50/100-year), scenario (SSP2-4.5, SSP5-8.5) and year (2020–2080). 216 rows. |
+| `flood_metrics` | Flooded area (km²), mean and max depth (m) and volume (million m³) for the whole coast or one of 8 areas, by storm return period (10/50/100-year), scenario (SSP2-4.5, SSP5-8.5) and year (2020–2080). 216 rows; at most 120 per call. |
 | `explain_method` | The model's equations and parameters, word for word from its repository, for 10 topics (connectivity, friction, attenuation, the k coefficient, scenarios, terrain…). |
 
 The system prompt asks the model to use only tool results, give every number with its year, scenario and storm, never add overlapping areas up, quote equations exactly, cite `[Lecce flood model]`, and say what is missing instead of guessing (for example, years after 2080).
@@ -50,6 +50,18 @@ Settings (environment variables): `PORT` (default 8000), `HOST` (default 127.0.0
 ```bash
 uv run pytest
 ```
+
+### Checked with AI Connect's own MCP checker
+
+The server passes `mcp-check` from AI Connect's `aiconnect-mcp-tools` skill with **0 design findings and 5/5 realistic calls as expected** (`mcp-calls.json`: exact rows, a multi-area query, an unknown area and an unknown topic refused):
+
+```bash
+uv run lecce-flood &                     # http://localhost:8000
+node <aiconnect>/integrations/claude-code/skills/aiconnect-mcp-tools/scripts/mcp-check.mjs \
+  --url http://localhost:8000/api/mcp --calls mcp-calls.json
+```
+
+The first run found 7 things, all fixed: every tool argument now has a description, `explain_method.topic` is an enum of the 10 topics, and an unfiltered `flood_metrics` call returns at most 120 rows (under 20 KB) and says how to narrow it.
 
 The tests check the page, the health endpoint, the tool list and read-only annotations, the numbers returned against the data table, an unknown area being refused, the equations being returned word for word, and requests from another `Host` or `Origin` getting 403.
 

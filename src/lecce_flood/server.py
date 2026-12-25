@@ -13,11 +13,13 @@ chosen port is always allowed.
 """
 import os
 from pathlib import Path
+from typing import Annotated, Literal
 
 import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
+from pydantic import Field
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse
 
@@ -34,22 +36,35 @@ server = MCPServer(
                   "equations. Cite results as [Lecce flood model] and equations as [Lecce flood model, method]."),
 )
 
+MAX_ROWS = 120  # keeps a result under ~20 KB, the size a model reads well
+Topic = Literal[tuple(method.topic_ids())]
+
+
 @server.tool(annotations=ToolAnnotations(title="Lecce flood results", readOnlyHint=True, openWorldHint=False))
-def flood_metrics(area: flood.Area | None = None, return_period_years: flood.ReturnPeriod | None = None,
-                  scenario: flood.Scenario | None = None, year: flood.Year | None = None) -> str:
+def flood_metrics(
+    area: Annotated[flood.Area | None, Field(description="One of 8 coastal areas, or the whole coast. Empty = all.")] = None,
+    return_period_years: Annotated[flood.ReturnPeriod | None, Field(
+        description="Storm return period in years: 10, 50 or 100. Empty = all.")] = None,
+    scenario: Annotated[flood.Scenario | None, Field(description="Climate scenario: SSP2-4.5 or SSP5-8.5. Empty = all.")] = None,
+    year: Annotated[flood.Year | None, Field(description="Projection year: 2020, 2040, 2060 or 2080. Empty = all.")] = None,
+) -> str:
     """Storm-flood results for the Lecce coast (Italy): flooded area (km2), mean and max depth (m), volume
     (million m3), for the whole coast or one of 8 areas, by storm return period (10/50/100-year), SSP scenario and
-    year (2020, 2040, 2060, 2080). Areas overlap slightly: never add them up; use the whole-coast row. Leave a filter
-    empty to get all matching rows."""
-    return flood.as_text(flood.query(area, return_period_years, scenario, year))
+    year (2020, 2040, 2060, 2080). Areas overlap slightly: never add them up; use the whole-coast row. Give as many
+    filters as the question allows; at most 120 rows are returned."""
+    found = flood.query(area, return_period_years, scenario, year)
+    if len(found) > MAX_ROWS:
+        return (flood.as_text(found[:MAX_ROWS]) + f"\n\nShowing the first {MAX_ROWS} of {len(found)} rows: "
+                "add filters (area, return_period_years, scenario, year) to get the rest.")
+    return flood.as_text(found)
 
 
 @server.tool(annotations=ToolAnnotations(title="Flood model equations", readOnlyHint=True, openWorldHint=False))
-def explain_method(topic: str) -> str:
+def explain_method(
+    topic: Annotated[Topic, Field(description="The part of the method to explain; overview gives the whole picture.")],
+) -> str:
     """Equations and parameters of the Lecce flood model (v2, the version behind flood_metrics), word for word from
-    its repository, with the meaning, unit and value of each parameter and the section to cite. One topic per call:
-    overview, sea_level, candidate_cells, connectivity, friction, attenuation, k_coefficient, sensitivity,
-    scenarios, terrain. An unknown topic returns the list of topics."""
+    its repository, with the meaning, unit and value of each parameter and the section to cite. One topic per call."""
     return method.as_text(topic)
 
 

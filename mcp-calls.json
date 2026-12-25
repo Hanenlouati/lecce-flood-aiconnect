@@ -1,0 +1,7 @@
+[
+  {"tool": "flood_metrics", "args": {"area": "Frigole", "return_period_years": 100, "scenario": "SSP5-8.5", "year": 2080}, "expect": "results"},
+  {"tool": "flood_metrics", "args": {"year": 2060, "return_period_years": 100}, "expect": "results"},
+  {"tool": "flood_metrics", "args": {"area": "Venice"}, "expect": "error"},
+  {"tool": "explain_method", "args": {"topic": "attenuation"}, "expect": "results"},
+  {"tool": "explain_method", "args": {"topic": "not-a-topic"}, "expect": "error"}
+]
